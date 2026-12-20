@@ -31,6 +31,7 @@ import { isValidEmail, isValidPhone } from '../../utils/validators';
 import { extractErrorMessage } from '../../utils/errorUtils';
 import { COLORS, SPACING, RADIUS, SHADOWS } from '../../constants/theme';
 import { APP_CONFIG } from '../../constants/config';
+import { LEGAL_PAGES_LIST } from '../../constants/legalConfig';
 
 export const ProfileScreen = ({ navigation }) => {
   const { user, logout, updateProfile } = useAuth();
@@ -299,6 +300,30 @@ export const ProfileScreen = ({ navigation }) => {
           </TouchableOpacity>
         </Card>
 
+        {/* Legal & Support */}
+        <Card style={styles.detailsCard}>
+          <Text style={styles.sectionTitle}>Legal & Support</Text>
+
+          {LEGAL_PAGES_LIST.map((page, index) => (
+            <TouchableOpacity
+              key={page.routeName}
+              style={[
+                styles.settingItem,
+                index < LEGAL_PAGES_LIST.length - 1 ? styles.settingItemBorder : null,
+              ]}
+              onPress={() => navigation.navigate(page.routeName)}
+              activeOpacity={0.7}
+              accessibilityLabel={page.title}
+            >
+              <View style={styles.settingLeft}>
+                <Ionicons name={page.icon} size={20} color={COLORS.primary} style={styles.infoIcon} />
+                <Text style={styles.settingText}>{page.title}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={COLORS.textSecondary} />
+            </TouchableOpacity>
+          ))}
+        </Card>
+
         {/* Logout Button */}
         <SecondaryButton
           title="Sign Out"
@@ -309,7 +334,7 @@ export const ProfileScreen = ({ navigation }) => {
         />
 
         {/* Branding Footer */}
-        <BrandingFooter style={styles.brandingFooter} />
+        <BrandingFooter style={styles.brandingFooter} showLegalLinks={false} />
       </ScrollView>
 
       {/* Edit Contact Modal */}
@@ -570,6 +595,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: SPACING.md,
+  },
+  settingItemBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.surfaceAlt,
   },
   settingLeft: {
     flexDirection: 'row',

@@ -17,6 +17,8 @@
     - `duty-management-app/src/api/`: Central Axios client and modular API endpoints (`apiClient.js`, `authApi.js`, `companyApi.js`, `employeeApi.js`, `dutyApi.js`, `leaveApi.js`, `holidayApi.js`, `dashboardApi.js`, `uploadApi.js`, `notificationApi.js`, `calendarApi.js`, `documentApi.js`).
     - `duty-management-app/src/components/`: Reusable UI primitives (`PrimaryButton.jsx`, `SecondaryButton.jsx`, `TextInputField.jsx`, `Card.jsx`, `StatusBadge.jsx`, `LoadingIndicator.jsx`, `ErrorMessage.jsx`, `EmptyState.jsx`, `ScreenHeader.jsx`, `ConfirmationDialog.jsx`, `SignaturePadModal.jsx`, `MonthlyCalendarView.jsx`, `ExpenseClaimDetailModal.jsx`).
     - `duty-management-app/src/constants/`: Configuration and design tokens (`config.js`, `theme.js`).
+    - `duty-management-app/src/constants/`: Configuration and design tokens (`config.js`, `theme.js`, `legalConfig.js`).
+    - `duty-management-app/src/components/legal/`: Reusable legal & compliance UI components (`LegalPageLayout.jsx`, `LegalSection.jsx`, `LegalLinksBar.jsx`).
     - `duty-management-app/src/context/`: Authentication state provider (`AuthContext.jsx`, `NotificationContext.jsx`).
     - `duty-management-app/src/navigation/`: Role-based navigation (`RootNavigator.jsx`, `AdminNavigator.jsx`, `EmployeeNavigator.jsx`).
     - `duty-management-app/src/screens/`:
@@ -24,6 +26,8 @@
       - `admin/`: `AdminDashboardScreen.jsx`, `CompanyListScreen.jsx`, `CompanyFormScreen.jsx`, `EmployeeListScreen.jsx`, `EmployeeFormScreen.jsx`, `AllDutiesScreen.jsx`, `LeaveRequestsScreen.jsx`, `HolidayManagementScreen.jsx`, `AdminExpensesScreen.jsx`.
       - `employee/`: `EmployeeDashboardScreen.jsx`, `DutyFormScreen.jsx`, `MyDutiesScreen.jsx`, `DutyDetailsScreen.jsx`, `LeaveRequestScreen.jsx`, `MyLeavesScreen.jsx`, `HolidayListScreen.jsx`, `MyExpensesScreen.jsx`, `ExpenseFormScreen.jsx`, `EmployeeCalendarScreen.jsx`.
       - `common/`: `ProfileScreen.jsx`, `ChangePasswordScreen.jsx`, `SharedDocumentsScreen.jsx`.
+      - `legal/`: `PrivacyPolicyScreen.jsx`, `TermsScreen.jsx`, `DeleteAccountScreen.jsx`, `SupportScreen.jsx`.
+    - `duty-management-app/public/`: PWA & Web static assets (`index.html`, `manifest.json`, `sw.js`, `offline.html`, `_redirects`).
     - `duty-management-app/src/utils/`: `validators.js`, `dateUtils.js`, `errorUtils.js`, `notificationService.js`, `draftStorage.js`, `exportUtils.js`.
 
 ## UI & Styling Rules
@@ -51,6 +55,11 @@
   - `AuthContext` provides `login()`, `logout()`, `updateProfile()`, `isAdmin`, `isEmployee`, and auto-session restore on mount.
   - `apiClient.js` attaches `Authorization: Bearer <token>` automatically on every outgoing HTTP request.
   - Automatic 401 interceptor purges credentials and triggers seamless redirect to Login screen.
+- Public Legal & Support Routing (Domain-Independent):
+  - `RootNavigator` registers `PrivacyPolicy`, `Terms`, `DeleteAccount`, and `Support` at the root stack level so they are accessible with or without authentication on Android, iOS, and Web.
+  - `RootNavigator` always renders `<Stack.Navigator>` (using an `AuthLoading` screen while `isLoading` is true) so direct URL access to legal routes resolves immediately without losing navigation state.
+  - `App.js` configures domain-independent React Navigation `linking` (`getStateFromPath` / `getPathFromState`) mapping `/privacy-policy`, `/terms`, `/delete-account`, and `/support` without hardcoding any client domain or URL, along with dynamic browser `documentTitle`.
+  - `public/_redirects` (`/* /index.html 200`) and updated `public/sw.js` (`vairaworks-pwa-v2`, falling back to cached `/index.html`) support direct URL access and browser refresh on static SPA hosts.
 - Role-Based Navigation:
   - `RootNavigator` observes `isAuthenticated` and user role (`admin` vs `employee`).
   - Admin gets `AdminNavigator` (Bottom tabs: Dashboard, Duties, Companies, Staff, Leaves + Stack: Forms, Holidays, Profile, Expenses, Calendar).
@@ -118,7 +127,11 @@
 - `AdminSendMessageModal`: Admin broadcast and targeted message dispatch modal with two simple fields (Message box and Multi-select employee picker with "All Employees" toggle).
 - `EmployeeMessagesModal`: Employee modal displaying the list of received management notices and announcements with unread indicators and 1-tap full detail viewing.
 - `MessageDetailsModal`: Full message view modal displaying sender, timestamp, broadcast/direct tag, and complete notice content.
-- `BrandingFooter`: Reusable minimal branding attribution footer ("Developed by Ameyy Digital Services") with a clickable link to `https://www.ameyy.in/` supporting web and mobile opening in a new tab/browser.
+- `BrandingFooter`: Reusable minimal branding attribution footer ("Developed by Ameyy Digital Services") with a clickable link to `https://ameyy.in` (via `LEGAL_META.developerWebsite`) supporting web and mobile opening in a new tab/browser, and an optional compact `LegalLinksBar` (`showLegalLinks`, default `true`).
+- `LegalPageLayout` (`duty-management-app/src/components/legal/LegalPageLayout.jsx`): Shared responsive shell for legal and support pages with `ScreenHeader`, smart back navigation (returning to history or role-appropriate root / `Login`), hero metadata banner, desktop sticky Table of Contents sidebar, mobile/tablet jump-to-section TOC, related legal page cross-links, and `BrandingFooter`.
+- `LegalSection` (`duty-management-app/src/components/legal/LegalSection.jsx`): Reusable document section card with numbered badge, icon, selectable headings/paragraphs, bullet lists (supporting bold lead-ins), optional callout box (`info` / `warning` / `note`), layout offset reporting for TOC scrolling, and optional extra children.
+- `LegalLinksBar` (`duty-management-app/src/components/legal/LegalLinksBar.jsx`): Wrapped horizontal link bar for all 4 legal routes (`Privacy Policy`, `Terms`, `Delete Account`, `Support`) using `NavigationContext` safely so it never throws outside a navigator.
+- `PrivacyPolicyScreen` (`/privacy-policy`), `TermsScreen` (`/terms`), `DeleteAccountScreen` (`/delete-account`), `SupportScreen` (`/support`) (`duty-management-app/src/screens/legal/`): Frontend-only static informational pages covering verified VairaWorks data practices, terms, account deletion instructions, and support/troubleshooting guidance without forms, APIs, or backend changes.
 - `ExpenseClaimDetailModal`: Dedicated full-details modal for expense claims linked to work visits and duties. Displays claim KPI summary, approval status badge, work metadata, itemized calculations (km distances, units, rates), notes, and responsive proof photo thumbnails with tap-to-zoom in `ImageViewerModal`.
 - `MonthlyCalendarView`: Reusable monthly calendar view component used across both Employee and Admin panels (`duty-management-app/src/components/MonthlyCalendarView.jsx`). Features month and year navigation with previous/next buttons and "Current Month" quick reset, 7 monthly KPI summary cards (Total Scheduled Working Days, Days Worked, Holidays, Casual Leave Taken, Comp-Off Taken, Sunday Work Days, Comp-Off Credits Earned) which are interactive and tap-to-open a modal listing all matching dates, an interactive calendar grid with modern pastel cards, highlighted "Today" circular ring, a visible color legend, and an interactive tap-to-inspect date modal displaying full attendance, duty, check-in/out times, duration, and leave details.
 - `EmployeeCalendarScreen`: Dedicated monthly calendar screen for employees (`duty-management-app/src/screens/employee/EmployeeCalendarScreen.jsx`) accessible from the dashboard and bottom tab navigation.
@@ -191,6 +204,32 @@
 
 
 ## Change History
+
+### 2026-12-20
+#### Frontend-Only Legal & Support Pages for Google Play Readiness
+- What was changed:
+  - **Shared Legal Config (`duty-management-app/src/constants/legalConfig.js`)**: Centralized `LEGAL_META` (`VairaWorks`, `Vairavan Automation`, `AMEYY DIGITAL SERVICES`, `https://ameyy.in`, `com.vairavan.dutymanagement`, effective/updated date `December 20, 2026`), route names, relative paths (`/privacy-policy`, `/terms`, `/delete-account`, `/support`), `LEGAL_PAGES_LIST`, and cross-platform `openExternalUrl()`.
+  - **Reusable Legal Components (`duty-management-app/src/components/legal/`)**: Created `LegalSection.jsx`, `LegalLinksBar.jsx`, and `LegalPageLayout.jsx` following existing `COLORS`, `SPACING`, `RADIUS`, `SHADOWS`, and `useResponsive()` breakpoints (sticky sidebar TOC on desktop >= 1024px, expanded TOC on tablet, collapsible TOC on mobile).
+  - **Four Static Legal & Support Screens (`duty-management-app/src/screens/legal/`)**:
+    - `PrivacyPolicyScreen.jsx` (`/privacy-policy`): 21 verified sections covering Introduction, App/Developer Info, Information Collected, Customer, Company, Employee, Work & Duty, Attendance, GPS/Location, Device Permissions (including transparency on manifest-declared `RECORD_AUDIO`), Photos & Documents, How Info Is Used, Data Storage & Security, Third-Party Services, Data Sharing, Data Retention & Deletion, User Privacy Rights, Children's Privacy, Policy Updates, Contact Info, and Effective/Last Updated Dates.
+    - `TermsScreen.jsx` (`/terms`): 12 sections covering Application Usage, Authorized Users, User Accounts, User Responsibilities, Company & Customer Data, Acceptable Use, Intellectual Property, Service Availability, Account Termination, Limitations of Liability, Changes to Terms, and Contact Information.
+    - `DeleteAccountScreen.jsx` (`/delete-account`): Informational-only guide explaining admin-managed accounts, existing contact channels, what data is deleted/removed vs. retained, and verification process (no forms or deletion APIs).
+    - `SupportScreen.jsx` (`/support`): Informational-only guide for organization admin vs. developer support (`https://ameyy.in`), verified self-service troubleshooting, and legal page links.
+  - **Domain-Independent Public Routing & SPA Fallback (`App.js`, `RootNavigator.jsx`, `public/_redirects`, `public/sw.js`)**:
+    - Registered legal screens at root `Stack.Navigator` in `RootNavigator.jsx` (always rendering the navigator with an `AuthLoading` screen while restoring auth so direct URL hits resolve immediately).
+    - Configured domain-independent `linking` (`getStateFromPath` / `getPathFromState`) and dynamic `documentTitle` in `App.js`.
+    - Added `public/_redirects` (`/* /index.html 200`) and bumped `public/sw.js` cache to `vairaworks-pwa-v2` with cached `/index.html` fallback for offline SPA refreshes.
+  - **In-App Legal Links (`BrandingFooter.jsx`, `LoginScreen.jsx`, `ProfileScreen.jsx`)**:
+    - Updated `BrandingFooter.jsx` to use `LEGAL_META.developerWebsite` and render compact `LegalLinksBar` above the developer attribution by default (`showLegalLinks = true`).
+    - Added `LegalLinksBar` on `LoginScreen.jsx` and a `Legal & Support` card with all 4 navigation rows on `ProfileScreen.jsx` (with `showLegalLinks={false}` on those two screens' `BrandingFooter` to avoid duplication).
+- Files changed:
+  - Created: `duty-management-app/src/constants/legalConfig.js`, `duty-management-app/src/components/legal/LegalSection.jsx`, `duty-management-app/src/components/legal/LegalLinksBar.jsx`, `duty-management-app/src/components/legal/LegalPageLayout.jsx`, `duty-management-app/src/screens/legal/PrivacyPolicyScreen.jsx`, `duty-management-app/src/screens/legal/TermsScreen.jsx`, `duty-management-app/src/screens/legal/DeleteAccountScreen.jsx`, `duty-management-app/src/screens/legal/SupportScreen.jsx`, `duty-management-app/public/_redirects`
+  - Modified: `duty-management-app/App.js`, `duty-management-app/src/navigation/RootNavigator.jsx`, `duty-management-app/public/sw.js`, `duty-management-app/src/components/BrandingFooter.jsx`, `duty-management-app/src/screens/auth/LoginScreen.jsx`, `duty-management-app/src/screens/common/ProfileScreen.jsx`, `project.md`
+- Logic changed:
+  - Previous behavior: `RootNavigator` returned a standalone loading view while `isLoading` was true, and no public legal routes or React Navigation web linking existed.
+  - New behavior: `RootNavigator` always mounts `<Stack.Navigator>` with `AuthLoading` during session restore and exposes `PrivacyPolicy`, `Terms`, `DeleteAccount`, and `Support` publicly with domain-independent relative URL linking (`/privacy-policy`, `/terms`, `/delete-account`, `/support`). Authentication and backend business logic remain unchanged.
+- Reason: Preparing VairaWorks Android & Web app for Google Play Store publication with transparent, verified legal and support pages strictly in the frontend.
+- Impact: All 4 legal/support pages work across Android, iOS, and Web without authentication, support direct URL access and browser refresh, adapt responsively from mobile to desktop, and leave all backend files untouched.
 
 ### 2026-10-28
 #### Full Project Production Verification & Global Reference Hardening
@@ -3658,6 +3697,7 @@
 
 ## Current Progress
 - Completed:
+  - Implemented frontend-only static legal & support pages for Google Play readiness (`/privacy-policy`, `/terms`, `/delete-account`, `/support`) with reusable `LegalPageLayout`, `LegalSection`, and `LegalLinksBar` components, domain-independent React Navigation linking, SPA fallback (`public/_redirects`, `sw.js` v2), and links in Login, Footer, and Profile screens.
   - Fixed Leave click crash in `AllInOneReportScreen.jsx` by removing raw HTML `<strong>` tags from React Native `<Text>`.
   - Fixed Admin Expense edit click crash (`ReferenceError: setInspectionModalVisible is not defined`) in `AllDutiesScreen.jsx` and decoupled nested `TouchableOpacity` containers in both `AllDutiesScreen.jsx` and `DutyDetailsScreen.jsx`.
   - Fixed missing/broken proof photos, customer signatures, and expense receipts in mobile and web PDF exports (`exportUtils.js` & `reportExportUtils.js`): implemented `inlineRemoteMedia` pre-inlining remote media into synchronous base64 data URIs and inline SVG strings, removed blocking `crossorigin="anonymous"` from non-CORS Cloudflare R2 images, and added direct clickable fallback links (`[View Full Photo ↗]`, `[View Signature ↗]`, `[Receipt ↗]`).
@@ -3703,6 +3743,10 @@
 - Notes: Mobile frontend running in Metro bundler on port 8081 with live API integration.
 
 ## Technical Decisions
+- Decision: Register legal screens at root `RootNavigator` with custom domain-independent `getStateFromPath` / `getPathFromState` linking.
+  Reason: Ensures `/privacy-policy`, `/terms`, `/delete-account`, and `/support` are publicly accessible without authentication on both Web and Android, support direct URL access and browser refresh regardless of deployment domain, and mount cleanly even while `AuthContext` is still restoring a session — without modifying existing auth or backend logic.
+  Date: 2026-12-20
+
 - Decision: Decouple expense claim submission from duty checkout form.
   Reason: Field technicians frequently need to checkout quickly on site, whereas expense receipts, accommodation bills, and fuel calculations are often gathered after the shift. Since expenses can already be submitted and managed from work details (`DutyDetailsScreen.jsx`) and the dedicated Expenses tab, removing the expense card from the checkout form reduces form complexity and checkout friction.
   Date: 2026-10-29

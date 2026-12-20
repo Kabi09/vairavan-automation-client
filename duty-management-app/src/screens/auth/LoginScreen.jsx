@@ -19,6 +19,7 @@ import TextInputField from '../../components/TextInputField';
 import PrimaryButton from '../../components/PrimaryButton';
 import ErrorMessage from '../../components/ErrorMessage';
 import BrandingFooter from '../../components/BrandingFooter';
+import LegalLinksBar from '../../components/legal/LegalLinksBar';
 import { isValidEmail } from '../../utils/validators';
 import { COLORS, SPACING, RADIUS, SHADOWS } from '../../constants/theme';
 import { APP_CONFIG } from '../../constants/config';
@@ -407,7 +408,9 @@ export const LoginScreen = () => {
             </View>
           </Modal>
 
-          <BrandingFooter style={styles.brandingFooter} />
+          <LegalLinksBar style={styles.legalLinksBar} />
+
+          <BrandingFooter style={styles.brandingFooter} showLegalLinks={false} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -499,8 +502,11 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     textAlign: 'center',
   },
+  legalLinksBar: {
+    marginTop: SPACING.lg,
+  },
   brandingFooter: {
-    marginTop: SPACING.md,
+    marginTop: SPACING.sm,
     marginBottom: SPACING.sm,
   },
   pwaInstallCard: {

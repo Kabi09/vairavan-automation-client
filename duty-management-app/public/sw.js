@@ -3,7 +3,7 @@
  * Comprehensive offline support, shell caching, and network resilience
  */
 
-const CACHE_NAME = 'vairaworks-pwa-v1';
+const CACHE_NAME = 'vairaworks-pwa-v2';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -73,6 +73,8 @@ self.addEventListener('fetch', (event) => {
         .catch(async () => {
           const cachedResponse = await caches.match(request);
           if (cachedResponse) return cachedResponse;
+          const spaShell = await caches.match('/index.html');
+          if (spaShell) return spaShell;
           const offlineFallback = await caches.match('/offline.html');
           return offlineFallback || new Response('Offline - please check internet connection', {
             status: 503,

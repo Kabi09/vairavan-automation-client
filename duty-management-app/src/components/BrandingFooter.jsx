@@ -1,35 +1,38 @@
 import React from 'react';
-import { View, Text, StyleSheet, Linking, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import LegalLinksBar from './legal/LegalLinksBar';
+import { LEGAL_META, openExternalUrl } from '../constants/legalConfig';
 import { COLORS, SPACING } from '../constants/theme';
 
-const BRANDING_URL = 'https://www.ameyy.in/';
+const BRANDING_URL = LEGAL_META.developerWebsite;
 
 /**
  * Reusable Minimal Branding Footer
- * Renders "Developed by Ameyy Digital Services" with small external link icon that opens in a new tab/browser.
+ * Optionally displays compact legal & support navigation links above
+ * "Developed by Ameyy Digital Services" with an external link icon.
  */
-export const BrandingFooter = ({ style, textStyle, linkStyle, iconSize = 11 }) => {
+export const BrandingFooter = ({
+  style,
+  textStyle,
+  linkStyle,
+  iconSize = 11,
+  showLegalLinks = true,
+}) => {
   const handleOpenLink = async () => {
-    try {
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.open(BRANDING_URL, '_blank', 'noopener,noreferrer');
-      } else {
-        await Linking.openURL(BRANDING_URL);
-      }
-    } catch (error) {
-      console.warn('Failed to open branding URL:', error);
-    }
+    await openExternalUrl(BRANDING_URL);
   };
 
   return (
     <View style={[styles.container, style]}>
+      {showLegalLinks ? <LegalLinksBar compact style={styles.legalLinksRow} /> : null}
+
       <TouchableOpacity
         style={styles.touchableRow}
         onPress={handleOpenLink}
         activeOpacity={0.7}
         accessibilityRole="link"
-        accessibilityLabel="Developed by Ameyy Digital Services"
+        accessibilityLabel={`Developed by ${LEGAL_META.developerName}`}
         {...(Platform.OS === 'web'
           ? {
               href: BRANDING_URL,
@@ -61,6 +64,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: SPACING.sm,
+  },
+  legalLinksRow: {
+    marginBottom: SPACING.xs + 2,
   },
   touchableRow: {
     flexDirection: 'row',
