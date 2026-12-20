@@ -1,3 +1,4 @@
+
 {
   "cli": {
     "version": ">= 14.0.0",
@@ -16,7 +17,7 @@
     },
     "production": {
       "android": {
-        "buildType": "apk"
+        "buildType": "app-bundle"
       }
     }
   },
