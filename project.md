@@ -28,6 +28,7 @@
       - `common/`: `ProfileScreen.jsx`, `ChangePasswordScreen.jsx`, `SharedDocumentsScreen.jsx`.
       - `legal/`: `PrivacyPolicyScreen.jsx`, `TermsScreen.jsx`, `DeleteAccountScreen.jsx`, `SupportScreen.jsx`.
     - `duty-management-app/public/`: PWA & Web static assets (`index.html`, `manifest.json`, `sw.js`, `offline.html`, `_redirects`).
+    - `duty-management-app/vercel.json`: Vercel SPA rewrite config forwarding unmatched frontend routes (`/privacy-policy`, `/terms`, `/delete-account`, `/support`) to `/index.html`.
     - `duty-management-app/src/utils/`: `validators.js`, `dateUtils.js`, `errorUtils.js`, `notificationService.js`, `draftStorage.js`, `exportUtils.js`.
 
 ## UI & Styling Rules
@@ -59,7 +60,7 @@
   - `RootNavigator` registers `PrivacyPolicy`, `Terms`, `DeleteAccount`, and `Support` at the root stack level so they are accessible with or without authentication on Android, iOS, and Web.
   - `RootNavigator` always renders `<Stack.Navigator>` (using an `AuthLoading` screen while `isLoading` is true) so direct URL access to legal routes resolves immediately without losing navigation state.
   - `App.js` configures domain-independent React Navigation `linking` (`getStateFromPath` / `getPathFromState`) mapping `/privacy-policy`, `/terms`, `/delete-account`, and `/support` without hardcoding any client domain or URL, along with dynamic browser `documentTitle`.
-  - `public/_redirects` (`/* /index.html 200`) and updated `public/sw.js` (`vairaworks-pwa-v2`, falling back to cached `/index.html`) support direct URL access and browser refresh on static SPA hosts.
+  - `public/_redirects` (`/* /index.html 200`), `duty-management-app/vercel.json` (Vercel SPA rewrite `/(.*) -> /index.html`), and updated `public/sw.js` (`vairaworks-pwa-v2`, falling back to cached `/index.html`) support direct URL access and browser refresh on static SPA hosts.
 - Role-Based Navigation:
   - `RootNavigator` observes `isAuthenticated` and user role (`admin` vs `employee`).
   - Admin gets `AdminNavigator` (Bottom tabs: Dashboard, Duties, Companies, Staff, Leaves + Stack: Forms, Holidays, Profile, Expenses, Calendar).
@@ -204,6 +205,16 @@
 
 
 ## Change History
+
+### 2026-12-20
+#### Fix: Vercel 404 on Direct Legal Page URLs (`duty-management-app/vercel.json`)
+- What was changed:
+  - Created `duty-management-app/vercel.json` with a catch-all SPA rewrite rule (`"source": "/(.*)"`, `"destination": "/index.html"`). Root `vercel.json` (backend `api/index.js`) was left untouched.
+- Files changed:
+  - Created: `duty-management-app/vercel.json`
+  - Modified: `project.md`
+- Reason: Direct requests to `vairaworks.ameyy.in/support` (and `/privacy-policy`, `/terms`, `/delete-account`) returned Vercel `404 NOT_FOUND` because only Netlify/Cloudflare `public/_redirects` had been configured previously.
+- Impact: Once the frontend is redeployed on Vercel, static assets continue to serve normally while direct SPA route hits and browser refreshes serve `/index.html` with HTTP 200.
 
 ### 2026-12-20
 #### Frontend-Only Legal & Support Pages for Google Play Readiness
